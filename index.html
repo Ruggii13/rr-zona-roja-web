@@ -77,10 +77,20 @@ footer.band{background:#000;color:var(--mut);font-size:14px;border-top:3px solid
 footer a{color:var(--ink)}footer p{margin:4px 0;max-width:80ch}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.soc{margin-left:0;width:100%}.soc a{padding:0 12px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#line{transition:none}}
+.legal{background:#000;color:var(--ink);font-size:13px;border-bottom:1px solid var(--line)}
+.legal .in{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:7px}
+.b18{display:inline-grid;place-items:center;min-width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;font-weight:800;font-size:12px}
+.legal a{color:var(--ink)}
+footer .rg{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="legal" role="note" aria-label="Aviso de juego responsable"><div class="in">
+  <span class="b18" aria-hidden="true">+18</span><b>Solo para mayores de 18 años.</b>
+  <span class="aviso"></span>
+  <a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a>
+</div></div>
 <header class="band"><div class="in">
   <img src="logo.jpg" alt="Logo RR Zona Roja">
   <b>RR <span>ZONA ROJA</span></b>
@@ -129,6 +139,7 @@ footer a{color:var(--ink)}footer p{margin:4px 0;max-width:80ch}
 <footer class="band"><div class="in">
   <p><b>Cómo se calcula.</b> Yield = beneficio total ÷ stake total. % acierto = apuestas acertadas ÷ apuestas totales (las nulas cuentan en el total, igual que en el Recap del canal). Balance = beneficio acumulado desde la primera apuesta.</p>
   <p>Fuente: Recap del canal de Telegram RR Zona Roja. Síguenos en <a href="https://x.com/rr_zonaroja" target="_blank" rel="noopener">X</a> e <a href="https://www.instagram.com/rr_zonaroja" target="_blank" rel="noopener">Instagram</a> y únete en <a href="https://t.me/RRZonaRoja" target="_blank" rel="noopener">Telegram</a>.</p>
+  <p class="rg"><span class="b18" aria-hidden="true">+18</span><span><b>Solo para mayores de 18 años.</b> <span class="aviso"></span> Juega con responsabilidad: <a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a>. Los resultados pasados no garantizan resultados futuros y esto no es una inversión ni una fuente de ingresos.</span></p>
 </div></footer>
 
 <script>
@@ -223,6 +234,10 @@ function table(){
 ['q','fm','fr'].forEach(id=>$(id).addEventListener('input',table));
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(x=>({Fecha:x.fecha,Apuesta:x.txt,Cuota:x.cuota,Stake:x.stake,Resultado:x.res,Beneficio:x.ben,Balance:x.bal}))));
 }
+</script>
+<script>
+{const A=['La ludopatía es un riesgo del juego.','La probabilidad de ser un jugador que pierde dinero es del 75 %.','Las pérdidas del total de jugadores superan en 4 veces sus ganancias.'];
+const t=A[Math.floor(Date.now()/864e5)%A.length];document.querySelectorAll('.aviso').forEach(e=>e.textContent=t)}
 </script>
 </body>
 </html>
