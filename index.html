@@ -162,7 +162,7 @@ async function load(){for(const u of['apuestas.csv','../registro/apuestas.csv'])
 
 load().then(t=>{
   let bal=0;
-  D=parseCSV(t).filter(x=>x.fecha).map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,res:x.resultado,ben,bal}});
+  D=parseCSV(t).filter(x=>x.fecha&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,res:x.resultado,ben,bal}});
   render();
 }).catch(()=>{$('upd').textContent='No se pudo cargar apuestas.csv'});
 
