@@ -1,0 +1,95 @@
+fecha,deporte,competicion,evento,mercado,seleccion,cuota,stake,resultado,beneficio
+2026-10-27,Fútbol,,Las palmas,Prepartido,Las palmas,1.5,50.0,perdida,-50.0
+2026-10-29,Fútbol,,Huesca,Prepartido,Huesca,1.53,50.0,ganada,26.67
+2026-10-30,Fútbol,,"Villareal +1,5 goles",Prepartido,"Villareal +1,5 goles",1.5,100.0,perdida,-100.0
+2026-10-31,Fútbol,,At Madrid,Prepartido,At Madrid,1.5,100.0,ganada,50.0
+2026-10-31,Fútbol,,Chealse,Prepartido,Chealse,2.2,100.0,ganada,120.0
+2026-10-31,Fútbol,,Celta o empate,Prepartido,Celta o empate,1.53,100.0,perdida,-100.0
+2026-11-01,Fútbol,,Valencia o empate,Prepartido,Valencia o empate,1.57,100.0,ganada,57.0
+2026-11-03,Fútbol,,PSG,Prepartido,PSG,1.7,100.0,ganada,70.0
+2026-11-04,Fútbol,,Manchester city,Prepartido,Manchester city,1.57,100.0,ganada,57.0
+2026-11-05,Fútbol,,Handicap getafe,Prepartido,Handicap getafe,1.53,100.0,ganada,53.0
+2026-11-06,Fútbol,,Alaves 1 gol,Prepartido,Alaves 1 gol,1.6,100.0,ganada,60.66
+2026-11-07,Fútbol,,1 gol Celta fortuna,Prepartido,1 gol Celta fortuna,1.61,100.0,ganada,61.53
+2026-11-07,Fútbol,,Español depor un gol LIVE,Live,Español depor un gol LIVE,1.5,100.0,perdida,-100.0
+2026-11-07,Fútbol,,Athletic Club,Prepartido,Athletic Club,2.05,100.0,perdida,-100.0
+2026-11-08,Fútbol,,Betis,Prepartido,Betis,1.91,100.0,ganada,91.01
+2026-11-08,Fútbol,,Real Sociedad,Prepartido,Real Sociedad,1.95,100.0,ganada,95.23
+2026-11-08,Fútbol,,Villareal,Prepartido,Villareal,1.57,100.0,ganada,57.15
+2026-11-08,Fútbol,,Barcelona,Prepartido,Barcelona,1.8,100.0,ganada,80.0
+2026-11-10,Fútbol,,"hp +7,5 tavernes",Prepartido,"hp +7,5 tavernes",1.5,100.0,ganada,50.0
+2026-11-12,Fútbol,,Albacete,Prepartido,Albacete,1.55,100.0,ganada,55.0
+2026-11-12,Fútbol,,Betis LIVE,Live,Betis LIVE,1.5,100.0,perdida,-100.0
+2026-11-12,Fútbol,,Burgos o empate,Prepartido,Burgos o empate,1.57,100.0,perdida,-100.0
+2026-11-13,Fútbol,,Burgos un gol LIVE,Live,Burgos un gol LIVE,1.53,100.0,ganada,53.34
+2026-11-14,Fútbol,,Sporting o empate,Prepartido,Sporting o empate,1.66,100.0,ganada,66.67
+2026-11-15,Fútbol,,Eibar,Prepartido,Eibar,1.5,100.0,perdida,-100.0
+2026-11-16,Fútbol,,Albacete,Prepartido,Albacete,1.61,100.0,ganada,61.53
+2026-11-18,Fútbol,,Reus o empate,Prepartido,Reus o empate,1.72,100.0,ganada,72.72
+2026-11-20,Fútbol,,At Club Bilbao,Prepartido,At Club Bilbao,1.5,100.0,perdida,-100.0
+2026-11-21,Fútbol,,Depor o empate,Prepartido,Depor o empate,1.57,100.0,perdida,-100.0
+2026-11-21,Fútbol,,Granada o empate,Prepartido,Granada o empate,1.53,100.0,ganada,53.34
+2026-11-21,Fútbol,,Betis empate no valido,Prepartido,Betis empate no valido,1.8,100.0,nula,0.0
+2026-11-21,Fútbol,,Madrid Live,Live,Madrid Live,1.5,100.0,ganada,50.0
+2026-11-22,Fútbol,,Barça Live,Live,Barça Live,1.5,100.0,ganada,50.0
+2026-11-22,Fútbol,,Real Sociedad,Prepartido,Real Sociedad,1.53,100.0,perdida,-100.0
+2026-11-22,Fútbol,,Real Sociedad o empate,Prepartido,Real Sociedad o empate,1.9,100.0,perdida,-100.0
+2026-11-22,Fútbol,,Eibar,Prepartido,Eibar,4.0,100.0,perdida,-100.0
+2026-11-22,Fútbol,,Albacete o empate,Prepartido,Albacete o empate,1.8,100.0,perdida,-100.0
+2026-11-23,Fútbol,,Almeria,Prepartido,Almeria,2.0,100.0,ganada,100.0
+2026-11-24,Fútbol,,"Feyenoor Oporto +2,5 goles",Prepartido,"Feyenoor Oporto +2,5 goles",1.66,100.0,perdida,-100.0
+2026-11-25,Fútbol,,Villarreal sin empate,Prepartido,Villarreal sin empate,1.61,100.0,ganada,61.53
+2026-11-25,Fútbol,,PSG,Prepartido,PSG,1.53,100.0,perdida,-100.0
+2026-11-25,Fútbol,,Sporting Portugal o empate,Prepartido,Sporting Portugal o empate,1.53,100.0,ganada,53.33
+2026-11-25,Fútbol,,Lille o empate,Prepartido,Lille o empate,2.15,100.0,ganada,115.0
+2026-11-26,Fútbol,,Celtic Fc,Prepartido,Celtic Fc,1.6,100.0,ganada,60.0
+2026-11-27,Fútbol,,Levante Racing +2.5 goles y ambos marcan,Prepartido,Levante Racing +2.5 goles y ambos marcan,1.61,100.0,ganada,61.53
+2026-11-28,Fútbol,,Betis,Prepartido,Betis,1.57,100.0,perdida,-100.0
+2026-11-28,Fútbol,,Bilbao,Prepartido,Bilbao,1.66,100.0,ganada,66.66
+2026-11-28,Fútbol,,Eibar,Prepartido,Eibar,1.8,100.0,ganada,80.0
+2026-11-28,Fútbol,,Madrid Live,Live,Madrid Live,1.5,100.0,perdida,-100.0
+2026-11-29,Fútbol,,Osasuna 1 gol,Prepartido,Osasuna 1 gol,1.5,100.0,ganada,50.0
+2026-11-29,Fútbol,,Castellon 1 gol,Prepartido,Castellon 1 gol,1.5,100.0,perdida,-100.0
+2026-11-29,Fútbol,,Villarreal,Prepartido,Villarreal,2.87,100.0,ganada,187.5
+2026-11-30,Fútbol,,Español hp asiatico 0 + ambos amarilla,Prepartido,Español hp asiatico 0 + ambos amarilla,1.55,100.0,ganada,7.15
+2026-11-30,Fútbol,,Ambos marcan Oviedo - Celta fortuna,Prepartido,Ambos marcan Oviedo - Celta fortuna,1.61,100.0,ganada,61.54
+2026-12-01,Fútbol,,Racing o empate LIVE,Live,Racing o empate LIVE,1.61,100.0,perdida,-100.0
+2026-12-01,Fútbol,,Girona Clasifica,Prepartido,Girona Clasifica,1.5,100.0,ganada,50.0
+2026-12-01,Fútbol,,Elche Clasifica,Prepartido,Elche Clasifica,1.66,100.0,perdida,-100.0
+2026-12-01,Fútbol,,Betis LIVE,Live,Betis LIVE,1.5,100.0,ganada,50.0
+2026-12-02,Fútbol,,Barça-At. Madrid ambos marcan,Prepartido,Barça-At. Madrid ambos marcan,1.5,200.0,ganada,100.0
+2026-12-03,Fútbol,,Malaga se clasifica,Prepartido,Malaga se clasifica,1.5,100.0,ganada,50.0
+2026-12-04,Fútbol,,Alaves gana una mitad,Prepartido,Alaves gana una mitad,1.53,100.0,perdida,-100.0
+2026-12-05,Fútbol,,"Racing-Depor +2,5 goles",Prepartido,"Racing-Depor +2,5 goles",1.5,100.0,ganada,50.0
+2026-12-05,Fútbol,,Real Sociedad o empate,Prepartido,Real Sociedad o empate,1.72,100.0,perdida,-100.0
+2026-12-05,Fútbol,,Barcelona celta ambos marcan,Prepartido,Barcelona celta ambos marcan,1.9,100.0,ganada,90.91
+2026-12-06,Fútbol,,Osasuna Elche ambos marcan LIVE,Live,Osasuna Elche ambos marcan LIVE,1.5,100.0,perdida,-100.0
+2026-12-06,Fútbol,,Madrid,Prepartido,Madrid,1.53,100.0,perdida,-100.0
+2026-12-06,Fútbol,,"Castellon Almeria +0,5 goles LIVE",Live,"Castellon Almeria +0,5 goles LIVE",1.51,100.0,ganada,51.0
+2026-12-06,Fútbol,,"Bilbao Madrid +2,5 goles",Prepartido,"Bilbao Madrid +2,5 goles",1.76,100.0,perdida,-100.0
+2026-12-06,Fútbol,,Valencia o empate y ambos no marcan,Prepartido,Valencia o empate y ambos no marcan,2.62,100.0,ganada,162.5
+2026-12-06,Fútbol,,Valencia,Prepartido,Valencia,3.0,100.0,ganada,200.0
+2026-12-06,Fútbol,,"Betis +0,5 goles",Prepartido,"Betis +0,5 goles",1.5,100.0,ganada,50.0
+2026-12-07,Fútbol,,Sevilla + 2 amarillas,Prepartido,Sevilla + 2 amarillas,1.51,100.0,ganada,51.84
+2026-12-08,Fútbol,,Villarreal,Prepartido,Villarreal,1.72,100.0,ganada,72.72
+2026-12-08,Fútbol,,Joan Garcia 3 paradas,Prepartido,Joan Garcia 3 paradas,1.57,100.0,ganada,57.0
+2026-12-09,Fútbol,,Betis o empate,Prepartido,Betis o empate,1.51,100.0,ganada,51.0
+2026-12-09,Fútbol,,At Madrid,Prepartido,At Madrid,1.83,100.0,perdida,-100.0
+2026-12-10,Fútbol,,"OM - Celta +2,5 goles",Prepartido,"OM - Celta +2,5 goles",1.9,100.0,perdida,-100.0
+2026-12-10,Fútbol,,Bournemouth + Real Sociedad,Prepartido,Bournemouth + Real Sociedad,1.57,100.0,perdida,-100.0
+2026-12-10,Fútbol,,"Monaco hp +1,5 LIVE",Live,"Monaco hp +1,5 LIVE",1.61,100.0,ganada,61.54
+2026-12-10,Fútbol,,Real Sociedad LIVE,Live,Real Sociedad LIVE,1.66,100.0,ganada,66.66
+2026-12-11,Fútbol,,Almeria,Prepartido,Almeria,1.8,100.0,perdida,-100.0
+2026-12-12,Fútbol,,Levante o empate,Prepartido,Levante o empate,1.5,100.0,ganada,50.0
+2026-12-12,Fútbol,,"Malaga - Barcelona +3,5 goles",Prepartido,"Malaga - Barcelona +3,5 goles",1.57,100.0,ganada,57.14
+2026-12-12,Fútbol,,Betis -Racing ambos marcan LIVE,Live,Betis -Racing ambos marcan LIVE,1.53,100.0,ganada,53.34
+2026-12-13,Fútbol,,Eibar,Prepartido,Eibar,2.0,100.0,perdida,-100.0
+2026-12-13,Fútbol,,At Madrid LIVE,Live,At Madrid LIVE,1.5,100.0,perdida,-100.0
+2026-12-13,Fútbol,,Real Sociedad,Prepartido,Real Sociedad,1.61,200.0,ganada,123.07
+2026-12-13,Fútbol,,Real Sociedad - Getafe ambos marcan no,Prepartido,Real Sociedad - Getafe ambos marcan no,2.05,100.0,ganada,105.0
+2026-12-14,Fútbol,,Celta empate no valido,Prepartido,Celta empate no valido,1.9,100.0,nula,0.0
+2026-12-15,Fútbol,,Villarreal,Prepartido,Villarreal,1.81,100.0,perdida,-100.0
+2026-12-15,Fútbol,,Ambos marcan zaragoza barca,Prepartido,Ambos marcan zaragoza barca,4.0,100.0,perdida,-100.0
+2026-12-16,Fútbol,,Girona - Alaves 9 corners,Prepartido,Girona - Alaves 9 corners,1.57,100.0,perdida,-100.0
+2026-12-16,Fútbol,,Albacete + Real sociedad clasifica,Prepartido,Albacete + Real sociedad clasifica,3.63,100.0,perdida,-100.0
+2026-12-17,Fútbol,,Bilbao,Prepartido,Bilbao,1.61,100.0,ganada,61.53
