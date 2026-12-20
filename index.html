@@ -189,13 +189,13 @@ function render(){
   dd=Math.round(dd*100)/100;
   const K=[
     ['Beneficio',eur(S.b,1),cls(S.b),'Máximo: '+eur(peak,1)],
-    ['Yield',pct(S.y),cls(S.y),'sobre '+eur(S.st)+' apostados'],
+    ['Yield',pct(S.y),cls(S.y),''],
     ['% acierto',pct(S.r),'',S.g+' / '+S.t+' apuestas'],
     ['Apuestas',String(S.t),'',S.g+' ✓ · '+S.p+' ✗ · '+S.n+' nulas'],
-    ['Máx. drawdown',dd?eur(-dd):'0,00 €',dd?'neg':'',dd?'del '+fd(ddA)+' al '+fd(ddB):'sin caídas'],
+    ['Máx. drawdown',dd?eur(-dd):'0,00 €',dd?'neg':'',''],
     ['Cuota media',S.odds.toFixed(2).replace('.',','),'','stake medio '+eur(S.st/S.t)]
   ];
-  $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><strong class="${k[2]}">${esc(k[1])}</strong><small>${esc(k[3])}</small></div>`).join('');
+  $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><strong class="${k[2]}">${esc(k[1])}</strong>${k[3]?`<small>${esc(k[3])}</small>`:''}</div>`).join('');
   $('range').textContent=fd(first.fecha)+' – '+fd(last.fecha);
 
   // months
