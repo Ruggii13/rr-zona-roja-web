@@ -49,6 +49,17 @@ for k,a in M.items():
     t=x['texto']
     t=re.split(r'\n\s*(?:🏠|🔞)',t)[0].strip()  # análisis sin pie de casa/advertencia
     out.append(dict(fecha=f,evento=e,post=a,texto=t,imagenes=imgs))
+# Solo la captura de la apuesta (decisión de Roger 20/12/2026): una imagen; correcciones revisadas a mano.
+FIX={'2026-11-10|hp +7,5 tavernes':(None,'pronosticos/img/91-0.jpg'),
+'2026-11-21|Depor o empate':(None,'pronosticos/img/165-0.jpg'),'2026-11-21|Granada o empate':(None,'pronosticos/img/165-1.jpg'),
+'2026-12-06|Valencia':(None,'pronosticos/img/345-0.jpg'),'2026-12-07|Sevilla + 2 amarillas':(None,'pronosticos/img/360-0.jpg'),
+'2026-12-11|Almeria':(410,'pronosticos/img/409-0.jpg'),'2026-12-13|At Madrid LIVE':(438,'pronosticos/img/437-0.jpg')}
+for z in out:
+    k=z['fecha']+'|'+z['evento']
+    if k in FIX:
+        if FIX[k][0]: z['post']=FIX[k][0]
+        z['imagenes']=[FIX[k][1]]
+    else: z['imagenes']=z['imagenes'][:1]
 out.sort(key=lambda z:(z['fecha'],z['post']))
 json.dump(out,open('pronosticos.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 used={g for z in out for g in z['imagenes']}

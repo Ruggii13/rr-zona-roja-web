@@ -77,9 +77,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .op:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 tr.open .op i{transform:rotate(180deg)}tr.open td{border-bottom-color:transparent}
 tr.det td{background:var(--bg2);border-bottom:1px solid var(--line);padding:0}
-.pr{padding:16px 18px;border-left:3px solid var(--red);display:grid;gap:12px}
+.pr{padding:14px 18px;border-left:3px solid var(--red)}
 .pr .tx{white-space:pre-wrap;line-height:1.5;max-width:70ch}
-.pr .im{display:flex;flex-wrap:wrap;gap:10px}.pr img{max-width:min(100%,420px);border-radius:10px;border:1px solid var(--line)}
+.pr .im{display:flex;flex-wrap:wrap;gap:10px}.pr img{display:block;max-width:min(100%,420px);border-radius:10px;border:1px solid var(--line)}
 .pr a{color:var(--red2);font-weight:600}
 @media(prefers-reduced-motion:reduce){.op i{transition:none}}
 .live{font-size:12px;font-weight:800;color:#000;background:var(--yel);border-radius:4px;padding:0 5px;margin-left:6px;font-style:italic}
@@ -241,7 +241,7 @@ let shown=[];
 function table(){
   const q=$('q').value.trim().toLowerCase(),m=$('fm').value,r=$('fr').value;
   shown=D.filter(x=>(!q||x.txt.toLowerCase().includes(q))&&(!m||x.fecha.startsWith(m))&&(!r||x.res==r)).reverse();
-  $('tb').innerHTML=shown.map(x=>{const l=RL[x.res]||[x.res,'u'],p=P[x.key],name=esc(x.txt.replace(/\s*live\s*/i,' ').trim())+(x.live?'<span class="live">LIVE</span>':'');
+  $('tb').innerHTML=shown.map(x=>{const l=RL[x.res]||[x.res,'u'],p=(P[x.key]?.imagenes||[]).length?P[x.key]:null,name=esc(x.txt.replace(/\s*live\s*/i,' ').trim())+(x.live?'<span class="live">LIVE</span>':'');
     return`<tr class="${p?'has':''}" data-k="${esc(x.key)}"><td>${esc(fd(x.fecha))}</td><td>${p?`<button class="op" type="button" aria-expanded="false"><span>${name}</span><i aria-hidden="true">▾</i></button>`:name}</td><td class="n">${esc(x.cuota.toFixed(2).replace('.',','))}</td><td class="n">${esc(eur(x.stake))}</td><td><span class="pill ${l[1]}">${l[0]}</span></td><td class="n ${cls(x.ben)}">${esc(eur(x.ben,1))}</td><td class="n">${esc(eur(x.bal,1))}</td></tr>`}).join('');
   const s=stats(shown);$('count').textContent=shown.length+' apuestas · '+eur(s.b,1)+' · yield '+pct(s.y);
 }
@@ -251,9 +251,9 @@ const safeImg=u=>/^[\w\/.-]+$/.test(u)&&!u.includes('..');
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button.op');if(!b)return;const tr=b.closest('tr'),nx=tr.nextElementSibling;
   if(nx&&nx.classList.contains('det')){nx.remove();b.setAttribute('aria-expanded','false');tr.classList.remove('open');return}
   const p=P[tr.dataset.k];if(!p)return;
-  const imgs=(p.imagenes||[]).filter(safeImg).map(u=>`<img src="${esc(u)}" alt="Captura del pronóstico" loading="lazy">`).join('');
+  const img=(p.imagenes||[]).filter(safeImg)[0];if(!img)return;
   const d=document.createElement('tr');d.className='det';
-  d.innerHTML=`<td colspan="7" data-l=""><div class="pr"><div class="tx">${esc(p.texto||'')}</div>${imgs?`<div class="im">${imgs}</div>`:''}${p.post?`<a href="${tgUrl(p.post)}" target="_blank" rel="noopener">Ver el post en Telegram</a>`:''}</div></td>`;
+  d.innerHTML=`<td colspan="7" data-l=""><div class="pr"><img src="${esc(img)}" alt="Captura de la apuesta" loading="lazy"></div></td>`;
   tr.after(d);b.setAttribute('aria-expanded','true');tr.classList.add('open')});
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(x=>({Fecha:x.fecha,Apuesta:x.txt,Cuota:x.cuota,Stake:x.stake,Resultado:x.res,Beneficio:x.ben,Balance:x.bal}))));
 }
