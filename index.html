@@ -72,10 +72,20 @@ td{padding:9px 10px;border-bottom:1px solid var(--line)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600}
 .pill.g{background:rgba(60,207,122,.15);color:var(--win)}.pill.p{background:rgba(227,43,30,.18);color:var(--red2)}.pill.u{background:rgba(59,158,255,.16);color:var(--blu)}
+.op{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;border-radius:6px}
+.op i{font-style:normal;color:var(--red2);transition:transform .15s}.op:hover span{text-decoration:underline;text-decoration-color:var(--red)}
+.op:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+tr.open .op i{transform:rotate(180deg)}tr.open td{border-bottom-color:transparent}
+tr.det td{background:var(--bg2);border-bottom:1px solid var(--line);padding:0}
+.pr{padding:16px 18px;border-left:3px solid var(--red);display:grid;gap:12px}
+.pr .tx{white-space:pre-wrap;line-height:1.5;max-width:70ch}
+.pr .im{display:flex;flex-wrap:wrap;gap:10px}.pr img{max-width:min(100%,420px);border-radius:10px;border:1px solid var(--line)}
+.pr a{color:var(--red2);font-weight:600}
+@media(prefers-reduced-motion:reduce){.op i{transition:none}}
 .live{font-size:12px;font-weight:800;color:#000;background:var(--yel);border-radius:4px;padding:0 5px;margin-left:6px;font-style:italic}
 footer.band{background:#000;color:var(--mut);font-size:14px;border-top:3px solid var(--red)}
 footer a{color:var(--ink)}footer p{margin:4px 0;max-width:80ch}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.soc{margin-left:0;width:100%}.soc a{padding:0 12px;font-size:14px}}
+@media(max-width:600px){.stack tr.det td{padding:0}.stack tr.det td::before{display:none}.stack tr.det{padding:0}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.soc{margin-left:0;width:100%}.soc a{padding:0 12px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#line{transition:none}}
 .legal{background:#000;color:var(--ink);font-size:13px;border-bottom:1px solid var(--line)}
 .legal .in{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:7px}
@@ -160,9 +170,12 @@ function stats(a){const g=a.filter(x=>x.res=='ganada').length,p=a.filter(x=>x.re
 let D=[];
 async function load(){for(const u of['apuestas.csv','../registro/apuestas.csv']){try{const r=await fetch(u);if(r.ok)return await r.text()}catch(e){}}throw new Error('sin datos')}
 
-load().then(t=>{
+let P={};
+async function loadP(){try{const r=await fetch('pronosticos.json');if(r.ok){for(const x of await r.json())P[x.fecha+'|'+x.evento]=x}}catch(e){}}
+
+Promise.all([load(),loadP()]).then(([t])=>{
   let bal=0;
-  D=parseCSV(t).filter(x=>x.fecha&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,res:x.resultado,ben,bal}});
+  D=parseCSV(t).filter(x=>x.fecha&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,key:x.fecha+'|'+x.evento,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,res:x.resultado,ben,bal}});
   render();
 }).catch(()=>{$('upd').textContent='No se pudo cargar apuestas.csv'});
 
@@ -228,10 +241,20 @@ let shown=[];
 function table(){
   const q=$('q').value.trim().toLowerCase(),m=$('fm').value,r=$('fr').value;
   shown=D.filter(x=>(!q||x.txt.toLowerCase().includes(q))&&(!m||x.fecha.startsWith(m))&&(!r||x.res==r)).reverse();
-  $('tb').innerHTML=shown.map(x=>{const l=RL[x.res]||[x.res,'u'];return`<tr><td>${esc(fd(x.fecha))}</td><td>${esc(x.txt.replace(/\s*live\s*/i,' ').trim())}${x.live?'<span class="live">LIVE</span>':''}</td><td class="n">${esc(x.cuota.toFixed(2).replace('.',','))}</td><td class="n">${esc(eur(x.stake))}</td><td><span class="pill ${l[1]}">${l[0]}</span></td><td class="n ${cls(x.ben)}">${esc(eur(x.ben,1))}</td><td class="n">${esc(eur(x.bal,1))}</td></tr>`}).join('');
+  $('tb').innerHTML=shown.map(x=>{const l=RL[x.res]||[x.res,'u'],p=P[x.key],name=esc(x.txt.replace(/\s*live\s*/i,' ').trim())+(x.live?'<span class="live">LIVE</span>':'');
+    return`<tr class="${p?'has':''}" data-k="${esc(x.key)}"><td>${esc(fd(x.fecha))}</td><td>${p?`<button class="op" type="button" aria-expanded="false"><span>${name}</span><i aria-hidden="true">▾</i></button>`:name}</td><td class="n">${esc(x.cuota.toFixed(2).replace('.',','))}</td><td class="n">${esc(eur(x.stake))}</td><td><span class="pill ${l[1]}">${l[0]}</span></td><td class="n ${cls(x.ben)}">${esc(eur(x.ben,1))}</td><td class="n">${esc(eur(x.bal,1))}</td></tr>`}).join('');
   const s=stats(shown);$('count').textContent=shown.length+' apuestas · '+eur(s.b,1)+' · yield '+pct(s.y);
 }
 ['q','fm','fr'].forEach(id=>$(id).addEventListener('input',table));
+const tgUrl=n=>'https://t.me/RRZonaRoja/'+encodeURIComponent(n);
+const safeImg=u=>/^[\w\/.-]+$/.test(u)&&!u.includes('..');
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button.op');if(!b)return;const tr=b.closest('tr'),nx=tr.nextElementSibling;
+  if(nx&&nx.classList.contains('det')){nx.remove();b.setAttribute('aria-expanded','false');tr.classList.remove('open');return}
+  const p=P[tr.dataset.k];if(!p)return;
+  const imgs=(p.imagenes||[]).filter(safeImg).map(u=>`<img src="${esc(u)}" alt="Captura del pronóstico" loading="lazy">`).join('');
+  const d=document.createElement('tr');d.className='det';
+  d.innerHTML=`<td colspan="7" data-l=""><div class="pr"><div class="tx">${esc(p.texto||'')}</div>${imgs?`<div class="im">${imgs}</div>`:''}${p.post?`<a href="${tgUrl(p.post)}" target="_blank" rel="noopener">Ver el post en Telegram</a>`:''}</div></td>`;
+  tr.after(d);b.setAttribute('aria-expanded','true');tr.classList.add('open')});
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(x=>({Fecha:x.fecha,Apuesta:x.txt,Cuota:x.cuota,Stake:x.stake,Resultado:x.res,Beneficio:x.ben,Balance:x.bal}))));
 }
 </script>
