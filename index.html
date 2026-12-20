@@ -39,7 +39,7 @@ header b span{color:var(--red)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .kpi span{display:block;color:var(--mut);font-size:14px}
-.kpi strong{display:block;font-size:clamp(26px,3.2vw,36px);font-style:italic;font-weight:900;line-height:1.1}
+.kpi strong{display:block;white-space:nowrap;font-size:clamp(22px,2.4vw,32px);font-style:italic;font-weight:900;line-height:1.1}
 .kpi small{color:var(--mut);font-size:13px}
 .pos{color:var(--win)}.neg{color:var(--red2)}.nul{color:var(--blu)}
 .chart{background:linear-gradient(180deg,#121214,#0c0c0d);border:1px solid var(--line);border-radius:16px;padding:14px 10px 6px;position:relative}
@@ -184,11 +184,15 @@ function render(){
   const ld=pd(last.fecha);
   $('upd').textContent='actualizado al '+ld.getDate()+' de '+MES[ld.getMonth()]+' de '+ld.getFullYear();
   const peak=Math.max(...D.map(x=>x.bal));
+  let pk=0,pkF=first.fecha,dd=0,ddA=first.fecha,ddB=first.fecha;
+  for(const x of D){if(x.bal>pk){pk=x.bal;pkF=x.fecha}if(pk-x.bal>dd){dd=pk-x.bal;ddA=pkF;ddB=x.fecha}}
+  dd=Math.round(dd*100)/100;
   const K=[
     ['Beneficio',eur(S.b,1),cls(S.b),'Máximo: '+eur(peak,1)],
     ['Yield',pct(S.y),cls(S.y),'sobre '+eur(S.st)+' apostados'],
     ['% acierto',pct(S.r),'',S.g+' / '+S.t+' apuestas'],
     ['Apuestas',String(S.t),'',S.g+' ✓ · '+S.p+' ✗ · '+S.n+' nulas'],
+    ['Máx. drawdown',dd?eur(-dd):'0,00 €',dd?'neg':'',dd?'del '+fd(ddA)+' al '+fd(ddB):'sin caídas'],
     ['Cuota media',S.odds.toFixed(2).replace('.',','),'','stake medio '+eur(S.st/S.t)]
   ];
   $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><strong class="${k[2]}">${esc(k[1])}</strong><small>${esc(k[3])}</small></div>`).join('');
