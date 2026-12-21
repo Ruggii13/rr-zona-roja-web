@@ -47,8 +47,9 @@ for k,a in M.items():
         imgs=canal[ids[j]]['fotos']+imgs; j-=1
     imgs=[g for g in dict.fromkeys(imgs) if not banner(g)]
     t=x['texto']
+    st=re.search(r'stake\s*(\d+(?:[.,]\d+)?)',t,re.I)  # stake de Telegram (unidades); sin él, la web usa stake € / 100
     t=re.split(r'\n\s*(?:🏠|🔞)',t)[0].strip()  # análisis sin pie de casa/advertencia
-    out.append(dict(fecha=f,evento=e,post=a,texto=t,imagenes=imgs))
+    out.append(dict(fecha=f,evento=e,post=a,**({'stake':float(st[1].replace(',','.'))} if st else {}),texto=t,imagenes=imgs))
 # Solo la captura de la apuesta (decisión de Roger 20/12/2026): una imagen; correcciones revisadas a mano.
 FIX={'2026-11-10|hp +7,5 tavernes':(None,'pronosticos/img/91-0.jpg'),
 '2026-11-21|Depor o empate':(None,'pronosticos/img/165-0.jpg'),'2026-11-21|Granada o empate':(None,'pronosticos/img/165-1.jpg'),
