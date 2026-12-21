@@ -147,7 +147,7 @@ footer .rg{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-
 </div></section>
 
 <footer class="band"><div class="in">
-  <p><b>Cómo se calcula.</b> Yield = beneficio total ÷ stake total. % acierto = apuestas acertadas ÷ apuestas totales (las nulas cuentan en el total, igual que en el Recap del canal). Balance = beneficio acumulado desde la primera apuesta.</p>
+  <p><b>Cómo se calcula.</b> Yield = beneficio total ÷ stake total. % acierto = apuestas acertadas ÷ apuestas totales (las nulas cuentan en el total, igual que en el Recap del canal). Balance = beneficio acumulado desde la primera apuesta. Stake = el que se indica en el canal de Telegram.</p>
   <p>Fuente: Recap del canal de Telegram RR Zona Roja. Síguenos en <a href="https://x.com/rr_zonaroja" target="_blank" rel="noopener">X</a> e <a href="https://www.instagram.com/rr_zonaroja" target="_blank" rel="noopener">Instagram</a> y únete en <a href="https://t.me/RRZonaRoja" target="_blank" rel="noopener">Telegram</a>.</p>
   <p class="rg"><span class="b18" aria-hidden="true">+18</span><span><b>Solo para mayores de 18 años.</b> <span class="aviso"></span> Juega con responsabilidad: <a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a>. Los resultados pasados no garantizan resultados futuros y esto no es una inversión ni una fuente de ingresos.</span></p>
 </div></footer>
@@ -161,11 +161,12 @@ const pct=v=>(v*100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFrac
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fd=s=>{const d=pd(s);return d.getDate()+' '+MES[d.getMonth()].slice(0,3)};
+const uds=v=>(Math.round(v*100)/100).toLocaleString('es-ES');
 const cls=v=>v>0?'pos':v<0?'neg':'nul';
 
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.length>1||r[0])rows.push(r);r=[]}else f+=c}if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift();return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]??''])))}
 
-function stats(a){const g=a.filter(x=>x.res=='ganada').length,p=a.filter(x=>x.res=='perdida').length,n=a.filter(x=>x.res=='nula').length;const st=a.reduce((s,x)=>s+x.stake,0),b=a.reduce((s,x)=>s+x.ben,0);return{g,p,n,t:a.length,st,b,y:st?b/st:0,r:a.length?g/a.length:0,odds:a.length?a.reduce((s,x)=>s+x.cuota,0)/a.length:0}}
+function stats(a){const g=a.filter(x=>x.res=='ganada').length,p=a.filter(x=>x.res=='perdida').length,n=a.filter(x=>x.res=='nula').length;const st=a.reduce((s,x)=>s+x.stake,0),u=a.reduce((s,x)=>s+x.u,0),b=a.reduce((s,x)=>s+x.ben,0);return{g,p,n,t:a.length,st,u,b,y:st?b/st:0,r:a.length?g/a.length:0,odds:a.length?a.reduce((s,x)=>s+x.cuota,0)/a.length:0}}
 
 let D=[];
 async function load(){for(const u of['apuestas.csv','../registro/apuestas.csv']){try{const r=await fetch(u);if(r.ok)return await r.text()}catch(e){}}throw new Error('sin datos')}
@@ -175,7 +176,7 @@ async function loadP(){try{const r=await fetch('pronosticos.json');if(r.ok){for(
 
 Promise.all([load(),loadP()]).then(([t])=>{
   let bal=0;
-  D=parseCSV(t).filter(x=>x.fecha&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,key:x.fecha+'|'+x.evento,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,res:x.resultado,ben,bal}});
+  D=parseCSV(t).filter(x=>x.fecha&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,key:x.fecha+'|'+x.evento,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,u:+(P[x.fecha+'|'+x.evento]?.stake||x.stake/100),res:x.resultado,ben,bal}});
   render();
 }).catch(()=>{$('upd').textContent='No se pudo cargar apuestas.csv'});
 
@@ -193,7 +194,7 @@ function render(){
     ['% acierto',pct(S.r),'',S.g+' / '+S.t+' apuestas'],
     ['Apuestas',String(S.t),'',S.g+' ✓ · '+S.p+' ✗ · '+S.n+' nulas'],
     ['Máx. drawdown',dd?eur(-dd):'0,00 €',dd?'neg':'',''],
-    ['Cuota media',S.odds.toFixed(2).replace('.',','),'','stake medio '+eur(S.st/S.t)]
+    ['Cuota media',S.odds.toFixed(2).replace('.',','),'','stake medio '+uds(S.u/S.t)]
   ];
   $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><strong class="${k[2]}">${esc(k[1])}</strong>${k[3]?`<small>${esc(k[3])}</small>`:''}</div>`).join('');
   $('range').textContent=fd(first.fecha)+' – '+fd(last.fecha);
@@ -203,7 +204,7 @@ function render(){
   const keys=Object.keys(by).sort();
   $('months').innerHTML=keys.slice().reverse().map(k=>{const s=stats(by[k]),[y,m]=k.split('-');return`<div class="mo"><h3><span>${MES[m-1][0].toUpperCase()+MES[m-1].slice(1)} ${y}</span><span class="${cls(s.b)}">${esc(eur(s.b,1))}</span></h3>
     <div class="bar" title="Acertadas, fallos y nulas"><i style="width:${s.g/s.t*100}%;background:var(--win)"></i><i style="width:${s.p/s.t*100}%;background:var(--red)"></i><i style="width:${s.n/s.t*100}%;background:var(--blu)"></i></div>
-    <dl><dt>Acertadas</dt><dd class="pos">${s.g}</dd><dt>Fallos</dt><dd class="neg">${s.p}</dd><dt>Nulas</dt><dd class="nul">${s.n}</dd><dt>% acierto</dt><dd>${pct(s.r)}</dd><dt>Yield</dt><dd class="${cls(s.y)}">${pct(s.y)}</dd><dt>Stake</dt><dd>${esc(eur(s.st))}</dd></dl></div>`}).join('');
+    <dl><dt>Acertadas</dt><dd class="pos">${s.g}</dd><dt>Fallos</dt><dd class="neg">${s.p}</dd><dt>Nulas</dt><dd class="nul">${s.n}</dd><dt>% acierto</dt><dd>${pct(s.r)}</dd><dt>Yield</dt><dd class="${cls(s.y)}">${pct(s.y)}</dd><dt>Stake</dt><dd>${esc(uds(s.u))}</dd></dl></div>`}).join('');
   const fm=$('fm');keys.slice().reverse().forEach(k=>{const[y,m]=k.split('-');const o=document.createElement('option');o.value=k;o.textContent=MES[m-1][0].toUpperCase()+MES[m-1].slice(1)+' '+y;fm.appendChild(o)});
 
   const rows=(groups)=>groups.filter(g=>g[1].length).map(([l,a])=>{const s=stats(a);return`<div class="row"><span>${esc(l)} <small style="color:var(--mut)">(${s.t})</small></span><div class="t"><i style="width:${s.r*100}%"></i></div><b>${pct(s.r).replace(/,\d+%/,'%')}</b></div><div style="margin:-4px 0 10px;font-size:13px;color:var(--mut);padding-left:9.1em">Yield <span class="${cls(s.y)}">${pct(s.y)}</span> · ${esc(eur(s.b,1))}</div>`}).join('');
@@ -246,7 +247,7 @@ function table(){
   const q=$('q').value.trim().toLowerCase(),m=$('fm').value,r=$('fr').value;
   shown=D.filter(x=>(!q||x.txt.toLowerCase().includes(q))&&(!m||x.fecha.startsWith(m))&&(!r||x.res==r)).reverse();
   $('tb').innerHTML=shown.map(x=>{const l=RL[x.res]||[x.res,'u'],p=(P[x.key]?.imagenes||[]).length?P[x.key]:null,name=esc(x.txt.replace(/\s*live\s*/i,' ').trim())+(x.live?'<span class="live">LIVE</span>':'');
-    return`<tr class="${p?'has':''}" data-k="${esc(x.key)}"><td>${esc(fd(x.fecha))}</td><td>${p?`<button class="op" type="button" aria-expanded="false"><span>${name}</span><i aria-hidden="true">▾</i></button>`:name}</td><td class="n">${esc(x.cuota.toFixed(2).replace('.',','))}</td><td class="n">${esc(eur(x.stake))}</td><td><span class="pill ${l[1]}">${l[0]}</span></td><td class="n ${cls(x.ben)}">${esc(eur(x.ben,1))}</td><td class="n">${esc(eur(x.bal,1))}</td></tr>`}).join('');
+    return`<tr class="${p?'has':''}" data-k="${esc(x.key)}"><td>${esc(fd(x.fecha))}</td><td>${p?`<button class="op" type="button" aria-expanded="false"><span>${name}</span><i aria-hidden="true">▾</i></button>`:name}</td><td class="n">${esc(x.cuota.toFixed(2).replace('.',','))}</td><td class="n">${esc(uds(x.u))}</td><td><span class="pill ${l[1]}">${l[0]}</span></td><td class="n ${cls(x.ben)}">${esc(eur(x.ben,1))}</td><td class="n">${esc(eur(x.bal,1))}</td></tr>`}).join('');
   const s=stats(shown);$('count').textContent=shown.length+' apuestas · '+eur(s.b,1)+' · yield '+pct(s.y);
 }
 ['q','fm','fr'].forEach(id=>$(id).addEventListener('input',table));
@@ -259,7 +260,7 @@ $('tb').addEventListener('click',e=>{const b=e.target.closest('button.op');if(!b
   const d=document.createElement('tr');d.className='det';
   d.innerHTML=`<td colspan="7" data-l=""><div class="pr"><img src="${esc(img)}" alt="Captura de la apuesta" loading="lazy"></div></td>`;
   tr.after(d);b.setAttribute('aria-expanded','true');tr.classList.add('open')});
-addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(x=>({Fecha:x.fecha,Apuesta:x.txt,Cuota:x.cuota,Stake:x.stake,Resultado:x.res,Beneficio:x.ben,Balance:x.bal}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(x=>({Fecha:x.fecha,Apuesta:x.txt,Cuota:x.cuota,Stake:x.u,Resultado:x.res,Beneficio:x.ben,Balance:x.bal}))));
 }
 </script>
 <script>
