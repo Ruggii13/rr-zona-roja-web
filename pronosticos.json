@@ -929,5 +929,15 @@
   "imagenes": [
    "pronosticos/img/495-0.jpg"
   ]
+ },
+ {
+  "fecha": "2026-12-21",
+  "evento": "Athletic Club - Real Betis",
+  "post": 522,
+  "stake": 1.0,
+  "texto": "El Betis no tiene tanta diferencia de nivel con el Athletic.",
+  "imagenes": [
+   "pronosticos/img/522-0.jpg"
+  ]
  }
 ]
