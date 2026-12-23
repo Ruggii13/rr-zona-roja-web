@@ -35,7 +35,9 @@ header b span{color:var(--red)}
 .hero{background:radial-gradient(120% 90% at 100% 0%,#3a0b07 0%,var(--bg) 55%)}
 .hero p.lead{color:var(--mut);margin:10px 0 0;font-size:17px}
 .hero h1 em{font-style:inherit;color:var(--red2)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 20px}
+@media(max-width:960px){.kpis{grid-template-columns:repeat(6,1fr)}.kpi{grid-column:span 2}.kpi:nth-child(-n+2){grid-column:span 3}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi,.kpi:nth-child(2){grid-column:auto}.kpi:first-child{grid-column:1/-1}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .kpi span{display:block;color:var(--mut);font-size:14px}
@@ -149,7 +151,7 @@ footer .rg{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-
 <footer class="band"><div class="in">
   <p><b>Cómo se calcula.</b> Yield = beneficio total ÷ stake total. % acierto = apuestas acertadas ÷ apuestas totales (las nulas cuentan en el total, igual que en el Recap del canal). Balance = beneficio acumulado desde la primera apuesta. Stake = el que se indica en el canal de Telegram.</p>
   <p>Fuente: Recap del canal de Telegram RR Zona Roja. Síguenos en <a href="https://x.com/rr_zonaroja" target="_blank" rel="noopener">X</a> e <a href="https://www.instagram.com/rr_zonaroja" target="_blank" rel="noopener">Instagram</a> y únete en <a href="https://t.me/RRZonaRoja" target="_blank" rel="noopener">Telegram</a>.</p>
-  <p class="rg"><span class="b18" aria-hidden="true">+18</span><span><b>Solo para mayores de 18 años.</b> <span class="aviso"></span> Juega con responsabilidad: <a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a>. Los resultados pasados no garantizan resultados futuros y esto no es una inversión ni una fuente de ingresos.</span></p>
+  <p class="rg"><span class="b18" aria-hidden="true">+18</span><span><b>Solo para mayores de 18 años.</b> <span class="aviso"></span> Juega con responsabilidad: <a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a>. El objetivo del gráfico es una meta del canal, no una promesa de ganancias. Los resultados pasados no garantizan resultados futuros y esto no es una inversión ni una fuente de ingresos.</span></p>
 </div></footer>
 
 <script>
@@ -161,6 +163,7 @@ const pct=v=>(v*100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFrac
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fd=s=>{const d=pd(s);return d.getDate()+' '+MES[d.getMonth()].slice(0,3)};
+const num=v=>v.toLocaleString('es-ES',{useGrouping:'always'});
 const uds=v=>(Math.round(v*100)/100).toLocaleString('es-ES');
 const cls=v=>v>0?'pos':v<0?'neg':'nul';
 
@@ -185,15 +188,11 @@ function render(){
   const ld=pd(last.fecha);
   $('upd').textContent='actualizado al '+ld.getDate()+' de '+MES[ld.getMonth()]+' de '+ld.getFullYear();
   const peak=Math.max(...D.map(x=>x.bal));
-  let pk=0,pkF=first.fecha,dd=0,ddA=first.fecha,ddB=first.fecha;
-  for(const x of D){if(x.bal>pk){pk=x.bal;pkF=x.fecha}if(pk-x.bal>dd){dd=pk-x.bal;ddA=pkF;ddB=x.fecha}}
-  dd=Math.round(dd*100)/100;
   const K=[
     ['Beneficio',eur(S.b,1),cls(S.b),'Máximo: '+eur(peak,1)],
     ['Yield',pct(S.y),cls(S.y),''],
     ['% acierto',pct(S.r),'',S.g+' / '+S.t+' apuestas'],
     ['Apuestas',String(S.t),'',S.g+' ✓ · '+S.p+' ✗ · '+S.n+' nulas'],
-    ['Máx. drawdown',dd?eur(-dd):'0,00 €',dd?'neg':'',''],
     ['Cuota media',S.odds.toFixed(2).replace('.',','),'','stake medio '+uds(S.u/S.t)]
   ];
   $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><strong class="${k[2]}">${esc(k[1])}</strong>${k[3]?`<small>${esc(k[3])}</small>`:''}</div>`).join('');
@@ -215,24 +214,34 @@ function render(){
 }
 
 const svg=$('cv'),tip=$('tip');
+const META=10000; // objetivo de beneficio para 2027: siempre visible en el gráfico
+// Escala comprimida (raíz) para que se vean a la vez el detalle actual y el objetivo
+const esca=v=>Math.sign(v)*(Math.sqrt(Math.abs(v)+25)-5);
+const TICKS=[0,500,1000,2500,5000];
 function draw(){
   if(!D.length)return;
-  const W=svg.clientWidth,H=svg.clientHeight,pl=52,pr=14,pt=14,pb=28;
+  const W=svg.clientWidth,H=svg.clientHeight,pl=56,pr=14,pt=30,pb=28;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const pts=[{bal:0,fecha:D[0].fecha,i:0}].concat(D);
   const vals=pts.map(p=>p.bal),mn=Math.min(0,...vals),mx=Math.max(...vals);
-  const step=mx-mn>600?200:100,lo=Math.floor(mn/step)*step,hi=Math.ceil(mx/step)*step;
-  const X=i=>pl+(W-pl-pr)*i/(pts.length-1),Y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
+  const ok=mx>=META,col=ok?'#3ccf7a':'#3b9eff'; // azul; verde en cuanto se toca el objetivo
+  const lo=esca(mn*1.15),hi=esca(Math.max(META,mx*1.05));
+  const X=i=>pl+(W-pl-pr)*i/(pts.length-1),Y=v=>pt+(H-pt-pb)*(hi-esca(v))/(hi-lo);
+  const ticks=TICKS.concat(TICKS.slice(1).map(v=>-v)).filter(v=>v>=mn*1.15);
+  for(let v=META*2;v<=mx*1.05;v+=META)ticks.push(v);
   let g='';
-  for(let v=lo;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==0?'#71717a':'#26262a'}" ${v==0?'stroke-dasharray="4 4"':''}/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="#a1a1aa" font-size="12">${v}</text>`;
+  for(const v of ticks)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==0?'#71717a':'#26262a'}" ${v==0?'stroke-dasharray="4 4"':''}/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="#a1a1aa" font-size="12">${num(v)}</text>`;
+  const meta=`<line x1="${pl}" x2="${W-pr}" y1="${Y(META)}" y2="${Y(META)}" stroke="#ff4a3a" stroke-width="2"/><text x="${pl-8}" y="${Y(META)+4}" text-anchor="end" fill="#ff4a3a" font-weight="800" font-size="12">${num(META)}</text><text x="${pl+4}" y="${Y(META)-8}" fill="#ff4a3a" font-weight="800" font-style="italic" font-size="14">Objetivo 2027: ${num(META)} €</text>`;
   // month ticks
   let pm='';pts.forEach((p,i)=>{const m=p.fecha.slice(0,7);if(i>0&&m!=pm){g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="#26262a"/><text x="${X(i)+4}" y="${H-8}" fill="#a1a1aa" font-size="12">${MES[+m.slice(5)-1].slice(0,3)}</text>`}pm=m});
   const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.bal).toFixed(1)).join('');
-  const area=d+`L${X(pts.length-1)} ${Y(Math.max(lo,0))}L${X(0)} ${Y(Math.max(lo,0))}Z`;
-  const lp=pts[pts.length-1];
-  svg.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e32b1e" stop-opacity=".45"/><stop offset="1" stop-color="#e32b1e" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ga)"/><path id="line" d="${d}" fill="none" stroke="#ff4a3a" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="${X(pts.length-1)}" cy="${Y(lp.bal)}" r="5" fill="#f5c518"/><text x="${X(pts.length-1)-8}" y="${Y(lp.bal)-12}" text-anchor="end" fill="#f5c518" font-weight="800" font-style="italic" font-size="15">${esc(eur(lp.bal,1))}</text>
-  <line id="hl" y1="${pt}" y2="${H-pb}" stroke="#f5c518" stroke-width="1" opacity="0"/><circle id="hd" r="5" fill="#fff" stroke="#e32b1e" stroke-width="2" opacity="0"/>`;
+  const area=d+`L${X(pts.length-1)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+  const lp=pts[pts.length-1],lx=X(pts.length-1);
+  let ly=Math.min(...pts.filter((p,i)=>X(i)>lx-110).map(p=>Y(p.bal)))-12; // la etiqueta va por encima de la línea
+  if(W<500&&Math.abs(ly-Y(META)+8)<18)ly=Y(META)+20; // en móvil, que no pise el texto del objetivo
+  svg.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}" stop-opacity=".08"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ga)"/><path id="line" d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>${meta}
+  <circle cx="${X(pts.length-1)}" cy="${Y(lp.bal)}" r="5" fill="#f5c518"/><text x="${X(pts.length-1)-8}" y="${ly}" text-anchor="end" fill="#f5c518" stroke="#121214" stroke-width="4" paint-order="stroke" font-weight="800" font-style="italic" font-size="15">${esc(eur(lp.bal,1))}</text>
+  <line id="hl" y1="${pt}" y2="${H-pb}" stroke="#f5c518" stroke-width="1" opacity="0"/><circle id="hd" r="5" fill="#fff" stroke="${col}" stroke-width="2" opacity="0"/>`;
   svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;let i=Math.round((x-pl)/(W-pl-pr)*(pts.length-1));i=Math.max(1,Math.min(pts.length-1,i));const p=pts[i];
     const hl=svg.querySelector('#hl'),hd=svg.querySelector('#hd');hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('opacity',1);hd.setAttribute('cx',X(i));hd.setAttribute('cy',Y(p.bal));hd.setAttribute('opacity',1);
     tip.style.display='block';tip.innerHTML=`<b>#${p.i} · ${esc(fd(p.fecha))}</b><br>${esc(p.txt)} @ ${esc(p.cuota.toFixed(2).replace('.',','))}<br><span class="${cls(p.ben)}">${esc(eur(p.ben,1))}</span> · balance <b>${esc(eur(p.bal,1))}</b>`;
