@@ -123,7 +123,7 @@ footer .rg{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-
   </div>
 </div></section>
 
-<section class="band alt"><div class="in">
+<section class="band alt" id="resumen"><div class="in">
   <h2>Mes a mes</h2>
   <div class="months" id="months"></div>
   <div class="split">
@@ -149,7 +149,7 @@ footer .rg{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-
 </div></section>
 
 <footer class="band"><div class="in">
-  <p><b>Cómo se calcula.</b> Yield = beneficio total ÷ stake total. % acierto = apuestas acertadas ÷ apuestas totales (las nulas cuentan en el total, igual que en el Recap del canal). Balance = beneficio acumulado desde la primera apuesta. Stake = el que se indica en el canal de Telegram.</p>
+  <p><b>Cómo se calcula.</b> Yield = beneficio total ÷ stake total. % acierto = apuestas acertadas ÷ apuestas totales (las nulas cuentan en el total, igual que en el Recap del canal). Balance = beneficio acumulado desde el 1 de enero de 2027, día en que empieza este registro. Stake = el que se indica en el canal de Telegram.</p>
   <p>Fuente: Recap del canal de Telegram RR Zona Roja. Síguenos en <a href="https://x.com/RR_ZonaRoja" target="_blank" rel="noopener">X</a> e <a href="https://www.instagram.com/rr_zonaroja" target="_blank" rel="noopener">Instagram</a> y únete en <a href="https://t.me/RRZonaRoja" target="_blank" rel="noopener">Telegram</a>.</p>
   <p class="rg"><span class="b18" aria-hidden="true">+18</span><span><b>Solo para mayores de 18 años.</b> <span class="aviso"></span> Juega con responsabilidad: <a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a>. La línea de 10.000 € del gráfico es una meta del canal, no una promesa de ganancias. Los resultados pasados no garantizan resultados futuros y esto no es una inversión ni una fuente de ingresos.</span></p>
 </div></footer>
@@ -171,6 +171,7 @@ function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;
 
 function stats(a){const g=a.filter(x=>x.res=='ganada').length,p=a.filter(x=>x.res=='perdida').length,n=a.filter(x=>x.res=='nula').length;const st=a.reduce((s,x)=>s+x.stake,0),u=a.reduce((s,x)=>s+x.u,0),b=a.reduce((s,x)=>s+x.ben,0);return{g,p,n,t:a.length,st,u,b,y:st?b/st:0,r:a.length?g/a.length:0,odds:a.length?a.reduce((s,x)=>s+x.cuota,0)/a.length:0}}
 
+const INICIO='2027-01-01'; // el registro público empieza este día; lo anterior no se muestra
 let D=[];
 async function load(){for(const u of['apuestas.csv','../registro/apuestas.csv']){try{const r=await fetch(u);if(r.ok)return await r.text()}catch(e){}}throw new Error('sin datos')}
 
@@ -179,24 +180,25 @@ async function loadP(){try{const r=await fetch('pronosticos.json');if(r.ok){for(
 
 Promise.all([load(),loadP()]).then(([t])=>{
   let bal=0;
-  D=parseCSV(t).filter(x=>x.fecha&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,key:x.fecha+'|'+x.evento,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,u:+(P[x.fecha+'|'+x.evento]?.stake||x.stake/100),res:x.resultado,ben,bal}});
+  D=parseCSV(t).filter(x=>x.fecha>=INICIO&&x.resultado!='pendiente').map((x,i)=>{const ben=+x.beneficio;bal=Math.round((bal+ben)*100)/100;return{i:i+1,fecha:x.fecha,key:x.fecha+'|'+x.evento,txt:x.evento||x.seleccion,live:/live/i.test(x.mercado+x.evento),cuota:+x.cuota,stake:+x.stake,u:+(P[x.fecha+'|'+x.evento]?.stake||x.stake/100),res:x.resultado,ben,bal}});
   render();
 }).catch(()=>{$('upd').textContent='No se pudo cargar apuestas.csv'});
 
 function render(){
-  const S=stats(D),last=D[D.length-1],first=D[0];
-  const ld=pd(last.fecha);
-  $('upd').textContent='actualizado al '+ld.getDate()+' de '+MES[ld.getMonth()]+' de '+ld.getFullYear();
-  const peak=Math.max(...D.map(x=>x.bal));
+  const S=stats(D),last=D[D.length-1],first=D[0],hay=D.length>0;
+  const ld=pd(hay?last.fecha:INICIO);
+  $('upd').textContent=(hay?'actualizado al ':'empieza el ')+ld.getDate()+' de '+MES[ld.getMonth()]+' de '+ld.getFullYear();
+  $('resumen').hidden=!hay;
+  const peak=Math.max(0,...D.map(x=>x.bal));
   const K=[
     ['Beneficio',eur(S.b,1),cls(S.b),'Máximo: '+eur(peak,1)],
     ['Yield',pct(S.y),cls(S.y),''],
     ['% acierto',pct(S.r),'',S.g+' / '+S.t+' apuestas'],
     ['Apuestas',String(S.t),'',S.g+' ✓ · '+S.p+' ✗ · '+S.n+' nulas'],
-    ['Cuota media',S.odds.toFixed(2).replace('.',','),'','stake medio '+uds(S.u/S.t)]
+    ['Cuota media',S.odds.toFixed(2).replace('.',','),'',hay?'stake medio '+uds(S.u/S.t):'']
   ];
   $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><strong class="${k[2]}">${esc(k[1])}</strong>${k[3]?`<small>${esc(k[3])}</small>`:''}</div>`).join('');
-  $('range').textContent=fd(first.fecha)+' – '+fd(last.fecha);
+  if(hay)$('range').textContent=fd(first.fecha)+' – '+fd(last.fecha);
 
   // months
   const by={};D.forEach(x=>{const k=x.fecha.slice(0,7);(by[k]=by[k]||[]).push(x)});
@@ -210,23 +212,24 @@ function render(){
   $('bytype').innerHTML=rows([['Prepartido',D.filter(x=>!x.live)],['En directo',D.filter(x=>x.live)]]);
   $('byodds').innerHTML=rows([['Cuota < 1,60',D.filter(x=>x.cuota<1.6)],['1,60 – 1,99',D.filter(x=>x.cuota>=1.6&&x.cuota<2)],['2,00 o más',D.filter(x=>x.cuota>=2)]]);
 
-  draw();table();
+  listo=true;draw();table();
 }
 
+let listo=false;
 const svg=$('cv'),tip=$('tip');
 const META=10000; // objetivo de beneficio para 2027: siempre visible en el gráfico
 // Escala comprimida (raíz) para que se vean a la vez el detalle actual y el objetivo
 const esca=v=>Math.sign(v)*(Math.sqrt(Math.abs(v)+25)-5);
 const TICKS=[0,500,1000,2500,5000];
 function draw(){
-  if(!D.length)return;
+  if(!listo)return;
   const W=svg.clientWidth,H=svg.clientHeight,pl=56,pr=14,pt=30,pb=28;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const pts=[{bal:0,fecha:D[0].fecha,i:0}].concat(D);
+  const pts=[{bal:0,fecha:D[0]?.fecha||INICIO,i:0}].concat(D);
   const vals=pts.map(p=>p.bal),mn=Math.min(0,...vals),mx=Math.max(...vals);
   const ok=mx>=META,col=ok?'#3ccf7a':'#3b9eff'; // azul; verde en cuanto se toca el objetivo
   const lo=esca(mn*1.15),hi=esca(Math.max(META,mx*1.05));
-  const X=i=>pl+(W-pl-pr)*i/(pts.length-1),Y=v=>pt+(H-pt-pb)*(hi-esca(v))/(hi-lo);
+  const X=i=>pl+(W-pl-pr)*i/Math.max(1,pts.length-1),Y=v=>pt+(H-pt-pb)*(hi-esca(v))/(hi-lo);
   const ticks=TICKS.concat(TICKS.slice(1).map(v=>-v)).filter(v=>v>=mn*1.15);
   for(let v=META*2;v<=mx*1.05;v+=META)ticks.push(v);
   let g='';
@@ -241,6 +244,7 @@ function draw(){
   svg.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}" stop-opacity=".08"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ga)"/><path id="line" d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>${meta}
   <circle cx="${X(pts.length-1)}" cy="${Y(lp.bal)}" r="5" fill="#f5c518"/><text x="${X(pts.length-1)-8}" y="${ly}" text-anchor="end" fill="#f5c518" stroke="#121214" stroke-width="4" paint-order="stroke" font-weight="800" font-style="italic" font-size="15">${esc(eur(lp.bal,1))}</text>
   <line id="hl" y1="${pt}" y2="${H-pb}" stroke="#f5c518" stroke-width="1" opacity="0"/><circle id="hd" r="5" fill="#fff" stroke="${col}" stroke-width="2" opacity="0"/>`;
+  if(!D.length){svg.innerHTML=`${g}${meta}`;svg.onpointermove=null;return} // aún sin apuestas: solo ejes y objetivo
   svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;let i=Math.round((x-pl)/(W-pl-pr)*(pts.length-1));i=Math.max(1,Math.min(pts.length-1,i));const p=pts[i];
     const hl=svg.querySelector('#hl'),hd=svg.querySelector('#hd');hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('opacity',1);hd.setAttribute('cx',X(i));hd.setAttribute('cy',Y(p.bal));hd.setAttribute('opacity',1);
     tip.style.display='block';tip.innerHTML=`<b>#${p.i} · ${esc(fd(p.fecha))}</b><br>${esc(p.txt)} @ ${esc(p.cuota.toFixed(2).replace('.',','))}<br><span class="${cls(p.ben)}">${esc(eur(p.ben,1))}</span> · balance <b>${esc(eur(p.bal,1))}</b>`;
@@ -256,6 +260,7 @@ function table(){
   shown=D.filter(x=>(!q||x.txt.toLowerCase().includes(q))&&(!m||x.fecha.startsWith(m))&&(!r||x.res==r)).reverse();
   $('tb').innerHTML=shown.map(x=>{const l=RL[x.res]||[x.res,'u'],p=(P[x.key]?.imagenes||[]).length?P[x.key]:null,name=esc(x.txt.replace(/\s*live\s*/i,' ').trim())+(x.live?'<span class="live">LIVE</span>':'');
     return`<tr class="${p?'has':''}" data-k="${esc(x.key)}"><td>${esc(fd(x.fecha))}</td><td>${p?`<button class="op" type="button" aria-expanded="false"><span>${name}</span><i aria-hidden="true">▾</i></button>`:name}</td><td class="n">${esc(x.cuota.toFixed(2).replace('.',','))}</td><td class="n">${esc(uds(x.u))}</td><td><span class="pill ${l[1]}">${l[0]}</span></td><td class="n ${cls(x.ben)}">${esc(eur(x.ben,1))}</td><td class="n">${esc(eur(x.bal,1))}</td></tr>`}).join('');
+  if(!shown.length)$('tb').innerHTML=`<tr><td colspan="7" data-l="" style="padding-inline-start:10px;color:var(--mut)">${D.length?'No hay apuestas con estos filtros.':'Todavía no hay apuestas registradas.'}</td></tr>`;
   const s=stats(shown);$('count').textContent=shown.length+' apuestas · '+eur(s.b,1)+' · yield '+pct(s.y);
 }
 ['q','fm','fr'].forEach(id=>$(id).addEventListener('input',table));
